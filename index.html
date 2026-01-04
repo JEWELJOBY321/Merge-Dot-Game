@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Merge Dot Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+.bug-marquee {
+    position: fixed;
+    bottom: 8px; /* change to top: 8px if needed */
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    z-index: 999;
+}
+
+.bug-marquee span {
+    display: inline-block;
+    padding-left: 100%;
+    animation: bugScroll 22s linear infinite;
+    font-size: 14px;
+    color: #00f7ff;
+    text-shadow: 0 0 10px #00f7ff;
+}
+
+.bug-marquee a {
+    color: #00f7ff;
+    font-weight: bold;
+    text-decoration: underline;
+    text-transform: uppercase;
+    text-shadow: 0 0 14px #00f7ff;
+}
+
+.bug-marquee a:hover {
+    color: #ff2f92;
+    text-shadow: 0 0 14px #ff2f92;
+}
+
+@keyframes bugScroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
+}
+.bug-marquee {
+    position: fixed;
+    bottom: 8px; /* change to top: 8px if needed */
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    z-index: 999;
+}
+
+.bug-marquee span {
+    display: inline-block;
+    padding-left: 100%;
+    animation: bugScroll 22s linear infinite;
+    font-size: 14px;
+    color: #00f7ff;
+    text-shadow: 0 0 10px #00f7ff;
+}
+
+.bug-marquee a {
+    color: #00f7ff;
+    font-weight: bold;
+    text-decoration: underline;
+    text-transform: uppercase;
+    text-shadow: 0 0 14px #00f7ff;
+}
+
+.bug-marquee a:hover {
+    color: #ff2f92;
+    text-shadow: 0 0 14px #ff2f92;
+}
+
+@keyframes bugScroll {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
+}
+
+
+    /* THE LOVED INTERFACE */
+    * { cursor: default; -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    body {
+        margin: 0; background: #000; overflow: hidden;
+        font-family: 'Rajdhani', sans-serif; color: white;
+        touch-action: none;
+    }
+    canvas { display: block; touch-action: none; }
+
+    #ui {
+        position: absolute; top: 15px; left: 15px; font-size: 16px;
+        background: rgba(0, 0, 0, 0.75); padding: 12px 20px; border-radius: 15px;
+        border-left: 4px solid #00c6ff; pointer-events: none; z-index: 20;
+        backdrop-filter: blur(8px); border: 1px solid rgba(255, 215, 0, 0.3);
+    }
+    .jewel-text { color: #ffd700; font-weight: bold; }
+    .highlight { color: #00c6ff; font-weight: bold; }
+
+    .menu-panel {
+        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        text-align: center; background: rgba(5, 10, 20, 0.98); padding: 30px;
+        border-radius: 25px; border: 2px solid #ffd700; 
+        box-shadow: 0 0 40px rgba(255, 215, 0, 0.3); width: 92%;
+        max-width: 440px; z-index: 100; display: none;
+    }
+
+    .shake { animation: shake 0.4s ease-in-out; }
+    @keyframes shake {
+        0%, 100% { transform: translate(-50%, -50%); }
+        10%, 30%, 50%, 70%, 90% { transform: translate(-52%, -50%); }
+        20%, 40%, 60%, 80% { transform: translate(-48%, -50%); }
+    }
+
+    .game-title { font-family: 'Orbitron', sans-serif; color: #00c6ff; font-size: 26px; margin: 0; }
+    .creator-name { font-family: 'Orbitron', sans-serif; font-size: 28px; color: #ffd700; display: block; margin: 5px 0; text-shadow: 0 0 15px #ffd700; }
+    
+    .btn-group { display: flex; flex-direction: column; gap: 10px; margin-top: 15px; }
+    button {
+        padding: 14px; font-size: 14px; border-radius: 12px; 
+        border: 1px solid #ffd700;
+        background: rgba(255, 215, 0, 0.05);
+        color: #ffd700; font-family: 'Orbitron', sans-serif; transition: 0.2s;
+        width: 100%; cursor: pointer !important; font-weight: bold;
+    }
+    button:hover:not(:disabled) { background: #ffd700; color: #000; box-shadow: 0 0 15px #ffd700; }
+    button:disabled { opacity: 0.3; cursor: not-allowed !important; filter: grayscale(1); }
+    
+    button.secondary { background: #1a1a1a; color: #aaa; border: 1px solid #333; }
+    .insta-btn { background: linear-gradient(45deg, #f09433, #dc2743, #bc1888); border: none !important; color: white !important; }
+
+    input {
+        width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #ffd700;
+        background: #000; color: #ffd700; font-family: 'Orbitron'; text-align: center; margin-bottom: 10px;
+    }
+
+    .skin-card {
+        background: rgba(255,255,255,0.03); border: 1px solid #333; border-radius: 15px; 
+        padding: 10px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center;
+    }
+
+    #magnetUI {
+        position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+        width: 200px; height: 10px; background: rgba(0,0,0,0.5);
+        border: 1px solid #ffd700; border-radius: 5px; display: none; overflow: hidden;
+    }
+    #magnetProgress { height: 100%; background: #ffd700; width: 100%; transition: width 0.1s linear; }
+
+    #levelFlash {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: white; opacity: 0; pointer-events: none; z-index: 200;
+    }
+
+    .stock-badge {
+        font-size: 12px; color: #ffd700; background: rgba(255, 215, 0, 0.1);
+        padding: 5px 10px; border-radius: 10px; border: 1px solid rgba(255, 215, 0, 0.3);
+        display: inline-block; margin-top: 10px;
+    }
+</style>
+</head>
+<body oncontextmenu="return false;">
+
+<div id="levelFlash"></div>
+<canvas id="game"></canvas>
+<div id="spawnTimer" style="position: absolute; top: 45%; left: 50%; transform: translate(-50%, -50%); font-family: 'Orbitron'; font-size: 90px; color: #fff; z-index: 40; display: none;">2</div>
+
+<div id="ui">
+    <div style="font-size: 11px; color: #888;">BEST: <span id="uiBest">0</span></div>
+    <div>LEVEL: <span id="uiLevel" class="highlight">1</span></div>
+    <div>SCORE: <span id="score" class="highlight">0</span></div>
+    <div>JEWELS: <span id="jewelDisplay" class="jewel-text">0</span></div>
+    <div style="font-size: 12px; margin-top:5px;">🧲 STOCK: <span id="gameMagnetStock">0</span></div>
+</div>
+
+<div id="magnetUI"><div id="magnetProgress"></div></div>
+
+<div id="centerText" class="menu-panel" style="display: block;">
+    <h1 class="game-title">MERGE DOT GAME</h1>
+    <div style="color:#666; font-size:10px; margin-top:5px;">DESIGNED BY</div>
+    <span class="creator-name">JEWEL</span>
+    <div><a href="https://www.instagram.com/jeweljoby321/" target="_blank" style="color:#00f7ff; text-decoration:none; font-weight:bold;">@jeweljoby321</a></div>
+    
+    <div class="stock-badge">🧲 Magnets in Stock: <span id="homeMagnetStock">0</span></div>
+
+    <div class="btn-group">
+        <button onclick="startGame(false)">Play Universe</button>
+        <button onclick="showMenu('shopMenu')">Shop & Skins 🛒</button>
+        <button onclick="showMenu('giftCardMenu')" class="secondary">Enter Gift Card 🎟️</button>
+        <button id="giftBtn" class="insta-btn" onclick="showMenu('giftPopup')">Claim Reward 🎁</button>
+        <button class="secondary" onclick="showMenu('howToMenu')">How to Play 📖</button>
+    </div>
+</div>
+
+<div id="shopMenu" class="menu-panel">
+    <h2 style="color:#ffd700; margin-top:0;">Armory</h2>
+    <div class="jewel-text" style="font-size: 20px; margin-bottom: 10px;">💎 <span id="shopJewels">0</span></div>
+    
+    <div style="max-height: 280px; overflow-y: auto; padding-right: 5px;">
+        <div style="border: 1px solid #ffd700; background: rgba(255,215,0,0.1); border-radius: 15px; padding: 10px; margin-bottom: 15px;">
+            <div style="display:flex; justify-content: space-between; align-items: center;">
+                <div style="text-align:left;">
+                    <h4 style="margin:0; color:#ffd700;">For more Jewels</h4>
+                    <p style="font-size:10px; margin:0; color:#fff;">Visit the Official Store</p>
+                </div>
+                <button style="width: 100px; padding: 5px; background:#ffd700; color:#000;" onclick="window.location.href='shop.html'">VISIT</button>
+            </div>
+        </div>
+
+        <div class="skin-card">
+            <div style="text-align:left;"><h4>Jewel Magnet</h4><p style="font-size:9px; color:#ffd700;">Inventory Power-up</p></div>
+            <button style="width: 80px; padding: 8px;" onclick="buyMagnet()">99</button>
+        </div>
+        <div class="skin-card">
+            <div style="text-align:left;"><h4>Double Jewels</h4><p style="font-size:9px; color:#888;">Permanent 2x</p></div>
+            <button style="width: 80px; padding: 8px;" id="buyDouble" onclick="buyItem('double')">399</button>
+        </div>
+        <div class="skin-card">
+            <div style="text-align:left;"><h4>Golden Neon</h4><p style="font-size:9px; color:#ffd700;">Premium</p></div>
+            <button style="width: 80px; padding: 8px;" id="skin_gold" onclick="buySkin('gold', 199)">199</button>
+        </div>
+        <div class="skin-card">
+            <div style="text-align:left;"><h4>Emerald Green</h4><p style="font-size:9px; color:#00ff00;">Nature Power</p></div>
+            <button style="width: 80px; padding: 8px;" id="skin_emerald" onclick="buySkin('emerald', 100)">100</button>
+        </div>
+        <div class="skin-card">
+            <div style="text-align:left;"><h4>Amethyst</h4><p style="font-size:9px; color:#9932cc;">Royal Purple</p></div>
+            <button style="width: 80px; padding: 8px;" id="skin_purple" onclick="buySkin('purple', 100)">100</button>
+        </div>
+    </div>
+    <button class="secondary" style="margin-top:20px;" onclick="showMenu('centerText')">Exit</button>
+</div>
+
+<div id="howToMenu" class="menu-panel">
+    <h2 style="color:#00c6ff;">Mission Briefing</h2>
+    <div style="text-align: left; font-size: 13px; color: #ccc; line-height: 1.6;">
+        • <b>MOVEMENT:</b> Drag your dot around.<br>
+        • <b>MAGNET:</b> Purchase in Shop. <b>RIGHT-CLICK</b> (PC) or <b>LONG-PRESS</b> (Mobile) during game to activate (10s).<br>
+        • <b>LEVEL UP:</b> Happens every <b>15 points</b>. Dots grow faster.<br>
+        • <b>REVIVAL:</b> 3 chances per game. Cost: 10, 30, 90 Jewels.<br>
+    </div>
+    <button class="secondary" style="margin-top:20px;" onclick="showMenu('centerText')">Got it!</button>
+</div>
+
+<div id="giftCardMenu" class="menu-panel">
+    <h2 style="color:#ffd700;">Redeem Code</h2>
+    <input type="text" id="giftInput" placeholder="ENTER CODE">
+    <button onclick="redeemCode()">REDEEM</button>
+    <button class="secondary" style="margin-top:10px;" onclick="showMenu('centerText')">Back</button>
+</div>
+
+<div id="crashWindow" class="menu-panel">
+    <h1 style="color: #ff4b2b;">MISSION FAILED</h1>
+    <div id="reviveLeftText" style="font-size: 11px; color: #ffd700; margin-bottom: 10px;">CHANCES LEFT: 3</div>
+    <div class="btn-group">
+        <button id="reviveBtn" style="border-color:#ff00ff; color:#ff00ff;" onclick="revivePlayer()">Revive (<span id="reviveCostText">10</span> 💎)</button>
+        <button onclick="startGame(false)">Play Again</button>
+        <button class="secondary" onclick="showMenu('centerText')">Home Menu</button>
+    </div>
+</div>
+
+<div id="giftPopup" class="menu-panel">
+    <h2 style="color:#ffd700;">Bonus Reward</h2>
+    <div id="verifyContainer">
+        <a href="https://www.instagram.com/jeweljoby321/" target="_blank" class="insta-btn" style="text-decoration:none; display:block; padding:15px; border-radius:15px;" onclick="startVerification()">FOLLOW ON INSTAGRAM</a>
+        <div id="timerText" style="color:#888; font-size:14px; display:none; margin-top:10px;">Verifying... <span id="seconds">59</span>s</div>
+    </div>
+    <button class="secondary" style="margin-top:10px;" onclick="showMenu('centerText')">Back</button>
+</div>
+
+<script>
+// (All game logic remains exactly as sended by user)
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+let w, h, player, balls = [], stars = [], trail = [];
+let score = 0, currentLevel = 1, gameRunning = false, isSpawning = false;
+
+let reviveCount = 0;
+let revivePrice = 10;
+let protectionTime = 2000;
+let magnetActive = false;
+let magnetTimeLeft = 0;
+
+const validCodes = {
+    "256625": 1000,
+    "NEWUSERBONUS": 20,
+    "DOTGAMEFREE1000": 1000
+};
+
+let data = JSON.parse(localStorage.getItem("loved_dot_vFinal_v6")) || {
+    jewels: 0, highScore: 0, doubleJewels: false, usedCodes: [], 
+    skins: ['default'], currentSkin: 'default', claimedFollow: false,
+    magnetsInStock: 0 
+};
+
+function resize() { 
+    w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; 
+    stars = [];
+    const colors = ["#00f7ff", "#ffd700", "#ffffff", "#ff00ff"];
+    for(let i=0; i<100; i++) stars.push({x: Math.random()*w, y: Math.random()*h, size: Math.random()*2, speed: Math.random()*0.5 + 0.1, color: colors[i%4]});
+}
+window.addEventListener("resize", resize); resize();
+
+function updateUI() {
+    document.getElementById("jewelDisplay").innerText = data.jewels;
+    document.getElementById("shopJewels").innerText = data.jewels;
+    document.getElementById("uiBest").innerText = data.highScore;
+    document.getElementById("uiLevel").innerText = currentLevel;
+    document.getElementById("buyDouble").innerText = data.doubleJewels ? "OWNED" : "399";
+    document.getElementById("buyDouble").disabled = data.doubleJewels;
+    document.getElementById("homeMagnetStock").innerText = data.magnetsInStock;
+    document.getElementById("gameMagnetStock").innerText = data.magnetsInStock;
+
+    if(data.claimedFollow) {
+        document.getElementById("giftBtn").innerText = "REWARD CLAIMED ✅";
+        document.getElementById("giftBtn").style.opacity = "0.5";
+    }
+
+    ['gold', 'emerald', 'purple'].forEach(s => {
+        const btn = document.getElementById('skin_'+s);
+        if(btn && data.skins.includes(s)) {
+            btn.innerText = (data.currentSkin === s) ? "ACTIVE" : "SELECT";
+            btn.style.borderColor = (data.currentSkin === s) ? "#00f7ff" : "#ffd700";
+        }
+    });
+}
+
+function showMenu(id) {
+    document.querySelectorAll('.menu-panel').forEach(m => { m.style.display = 'none'; m.classList.remove('shake'); });
+    if(id !== 'none') {
+        const active = document.getElementById(id);
+        active.style.display = 'block';
+        if(id === 'crashWindow') active.classList.add('shake');
+    }
+    updateUI();
+}
+
+function buyMagnet() {
+    if(data.jewels >= 99) {
+        data.jewels -= 99; data.magnetsInStock++; saveData(); updateUI();
+    } else alert("Not enough jewels!");
+}
+
+function useMagnet() {
+    if(!gameRunning || isSpawning || magnetActive) return;
+    if(data.magnetsInStock > 0) {
+        data.magnetsInStock--;
+        magnetActive = true;
+        magnetTimeLeft = 10000;
+        document.getElementById("magnetUI").style.display = "block";
+        saveData(); updateUI();
+    }
+}
+
+function redeemCode() {
+    const val = document.getElementById("giftInput").value.toUpperCase();
+    if(validCodes[val]) {
+        if(!data.usedCodes.includes(val)) {
+            data.jewels += validCodes[val];
+            data.usedCodes.push(val);
+            saveData(); updateUI(); 
+            alert(`Success! +${validCodes[val]} Jewels added!`);
+            showMenu('centerText');
+        } else alert("This code has already been used on this device!");
+    } else alert("Invalid Code! Please check the spelling.");
+}
+
+window.addEventListener('contextmenu', (e) => { e.preventDefault(); useMagnet(); });
+let touchTimer;
+canvas.addEventListener('touchstart', (e) => { touchTimer = setTimeout(useMagnet, 500); });
+canvas.addEventListener('touchend', () => clearTimeout(touchTimer));
+
+function startGame(isRevive) {
+    if(!isRevive) { 
+        score = 0; currentLevel = 1; reviveCount = 0; revivePrice = 10;
+        player = new Ball(w/2, h/2, 12, getSkinColor()); 
+        spawnBalls();
+        magnetActive = false; document.getElementById("magnetUI").style.display = "none";
+    }
+    showMenu('none');
+    gameRunning = true; protectionTime = 2000; isSpawning = true;
+    let count = 2; const st = document.getElementById("spawnTimer");
+    st.innerText = count; st.style.display = "block";
+    let timer = setInterval(() => { 
+        if(--count > 0) st.innerText = count; 
+        else { clearInterval(timer); st.style.display = "none"; isSpawning = false; }
+    }, 1000);
+    animate();
+}
+
+function getSkinColor() {
+    const colors = { gold:'#ffd700', emerald:'#00ff00', purple:'#9932cc' };
+    return colors[data.currentSkin] || '#fff';
+}
+
+function spawnBalls() {
+    balls = [];
+    for(let i=0; i<35; i++) {
+        let r = (Math.random()*22+6) + (currentLevel * 3.5);
+        balls.push(new Ball(Math.random()*w, Math.random()*h, r, `hsl(${Math.random()*360}, 70%, 50%)`));
+    }
+}
+
+function gameOver() {
+    gameRunning = false;
+    let earned = Math.floor(score / 10) * (data.doubleJewels ? 2 : 1);
+    data.jewels += earned;
+    if(score > data.highScore) data.highScore = score;
+    saveData();
+    const rBtn = document.getElementById("reviveBtn");
+    const rLeftText = document.getElementById("reviveLeftText");
+    if (reviveCount >= 3) {
+        rBtn.innerText = "LIMIT REACHED"; rBtn.disabled = true; rLeftText.innerText = "CHANCES LEFT: 0";
+    } else {
+        document.getElementById("reviveCostText").innerText = revivePrice;
+        rBtn.disabled = (data.jewels < revivePrice);
+        rLeftText.innerText = "CHANCES LEFT: " + (3 - reviveCount);
+    }
+    showMenu('crashWindow');
+}
+
+function revivePlayer() { 
+    if(data.jewels >= revivePrice && reviveCount < 3) { 
+        data.jewels -= revivePrice; reviveCount++; revivePrice *= 3; saveData(); startGame(true); 
+    } 
+}
+
+class Ball {
+    constructor(x, y, r, color) {
+        this.x = x; this.y = y; this.r = r; this.color = color;
+        let s = 1 + (currentLevel * 0.25);
+        this.vx = (Math.random()-0.5)*4*s; this.vy = (Math.random()-0.5)*4*s;
+    }
+    draw() {
+        ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, Math.PI*2);
+        ctx.fillStyle = this.color; ctx.fill();
+        if(this === player) {
+            ctx.strokeStyle = isSpawning ? "#ffd700" : (protectionTime > 0 ? "#ff00ff" : "transparent"); 
+            ctx.lineWidth = 4; ctx.stroke();
+        }
+    }
+}
+
+function animate() {
+    if(!gameRunning) return;
+    ctx.shadowBlur = 0; ctx.fillStyle = "#000"; ctx.fillRect(0,0,w,h);
+    stars.forEach(s => { ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI*2); ctx.fill(); s.y=(s.y+s.speed)%h; });
+
+    if(score > 0 && score % 15 === 0 && Math.floor(score/15)+1 > currentLevel) {
+        currentLevel++; 
+        const flash = document.getElementById("levelFlash");
+        flash.style.opacity = "0.5"; setTimeout(()=> flash.style.opacity="0", 150);
+        spawnBalls();
+    }
+
+    trail.push({x: player.x, y: player.y, r: player.r});
+    if(trail.length > 8) trail.shift();
+    trail.forEach((t, i) => { ctx.beginPath(); ctx.arc(t.x, t.y, t.r*(i/8), 0, Math.PI*2); ctx.fillStyle=`rgba(0,198,255,${i/20})`; ctx.fill(); });
+
+    if(protectionTime > 0) protectionTime -= 16;
+
+    if(magnetActive && !isSpawning) {
+        magnetTimeLeft -= 16;
+        document.getElementById("magnetProgress").style.width = (magnetTimeLeft / 100) + "%";
+        ctx.shadowBlur = 15; ctx.shadowColor = "#ffd700";
+        if(balls.length > 0) {
+            let smallest = balls.reduce((prev, curr) => (prev.r < curr.r) ? prev : curr);
+            smallest.x += (player.x - smallest.x) * 0.05;
+            smallest.y += (player.y - smallest.y) * 0.05;
+        }
+        if(magnetTimeLeft <= 0) { magnetActive = false; document.getElementById("magnetUI").style.display = "none"; }
+    }
+
+    for(let i=balls.length-1; i>=0; i--) {
+        let b = balls[i]; b.x += b.vx; b.y += b.vy;
+        if(b.x<0 || b.x>w) b.vx *= -1; if(b.y<0 || b.y>h) b.vy *= -1;
+        b.draw();
+        if(!isSpawning && Math.hypot(player.x-b.x, player.y-b.y) < player.r+b.r) {
+            if(player.r >= b.r || protectionTime > 0) {
+                balls.splice(i, 1); score++; player.r = Math.min(player.r + 0.45, 55);
+                document.getElementById("score").innerText = score;
+                balls.push(new Ball(Math.random()*w, Math.random()*h, (Math.random()*22+6)+(currentLevel*3), `hsl(${Math.random()*360}, 70%, 50%)`));
+            } else { gameOver(); return; }
+        }
+    }
+    player.draw();
+    requestAnimationFrame(animate);
+}
+
+const handleInput = (x, y, t) => { if(gameRunning) { player.x = x; player.y = t ? y - 100 : y; } };
+canvas.addEventListener("mousemove", e => handleInput(e.clientX, e.clientY, false));
+canvas.addEventListener("touchmove", e => { e.preventDefault(); handleInput(e.touches[0].clientX, e.touches[0].clientY, true); }, {passive:false});
+function saveData() { localStorage.setItem("loved_dot_vFinal_v6", JSON.stringify(data)); }
+function buyItem(type) { if(type === 'double' && data.jewels >= 399) { data.jewels -= 399; data.doubleJewels = true; saveData(); updateUI(); } }
+function buySkin(name, cost) {
+    if(data.skins.includes(name)) { data.currentSkin = name; } 
+    else if(data.jewels >= cost) { data.jewels -= cost; data.skins.push(name); data.currentSkin = name; }
+    saveData(); updateUI();
+}
+function startVerification() {
+    if(data.claimedFollow) return;
+    document.querySelector('#giftPopup .insta-btn').style.display = "none";
+    document.getElementById("timerText").style.display = "block";
+    let time = 59;
+    let timer = setInterval(() => {
+        time--; document.getElementById("seconds").innerText = time;
+        if(time <= 0) {
+            clearInterval(timer); data.jewels += 100; data.claimedFollow = true;
+            saveData(); updateUI();
+            document.getElementById("verifyContainer").innerHTML = "<h3 style='color:#00f7ff'>REWARD GRANTED! 💎100</h3>";
+        }
+    }, 1000);
+}
+updateUI();
+</script>
+<div class="bug-marquee">
+  <span>
+    If you notice any problems, bugs, or issues in the game, please feel free to
+    <a href="https://instagram.com/jeweljoby321" target="_blank">
+      DIRECT MESSAGE ON INSTAGRAM
+    </a>
+    by clicking the underlined words •
+    If you notice any problems, bugs, or issues in the game, please feel free to
+    <a href="https://instagram.com/jeweljoby321" target="_blank">
+      DIRECT MESSAGE ON INSTAGRAM
+    </a>
+    by clicking the underlined words
+  </span>
+</div>
+
+</body>
+</html>
